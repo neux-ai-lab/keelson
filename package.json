@@ -1,0 +1,28 @@
+{
+  "name": "keelson",
+  "version": "0.1.0",
+  "description": "Keelson — the ticket-aware Git and PR-stack backbone for AI coding agents",
+  "type": "module",
+  "bin": {
+    "keelson": "./src/cli/index.ts"
+  },
+  "scripts": {
+    "start": "bun src/cli/index.ts",
+    "check": "tsc --noEmit && eslint .",
+    "test": "bun test",
+    "build": "bun build ./src/cli/index.ts --outdir ./dist --target bun",
+    "compile": "bun build ./src/cli/index.ts --compile --outfile ./dist/keelson",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "eslint": "^10.12.0",
+    "eslint-plugin-check-file": "^3.3.2",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.71.2"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.keelson/
+.DS_Store
+*.log
+coverage/
