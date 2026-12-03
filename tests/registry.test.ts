@@ -1,6 +1,9 @@
 // The registry decides whether a real ticket system is reachable. Getting this
 // wrong is invisible: an unregistered provider silently falls back to a local
 // in-memory store and reports that no ticket exists.
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, test, expect, beforeAll } from "bun:test";
 import { getTicketProvider, hasTicketProviderFor } from "@/providers/types.ts";
 import { registerTransportProviders } from "@/transports/register.ts";
@@ -71,15 +74,25 @@ describe("capabilities are honest, not aspirational", () => {
 });
 
 describe("the CLI adapter refuses to invent a ticket id", () => {
+  // Never the real `gh`: inside a repo with a GitHub remote it would open real
+  // issues (it did, before this used a stub). A fake `gh` prints a URL with no
+  // issue number — exactly the case under test.
   test("a create whose output has no issue number fails instead of using the URL", async () => {
-    // A URL as the id would end up in the PR body as `Closes https://…`.
-    const adapter = getTicketProvider("github-issues", "cli");
-    const failed = await adapter!
-      .create({ title: "x" })
-      .then(() => null)
-      .catch((error: unknown) => error);
-    // Either `gh` is absent (shell error) or it returned something unparseable;
-    // both must reject rather than resolve with a fabricated id.
-    expect(failed).toBeInstanceOf(Error);
+    const bin = mkdtempSync(join(tmpdir(), "tf-fake-gh-"));
+    writeFileSync(join(bin, "gh"), "#!/bin/sh\necho 'https://github.com/acme/repo/issues/new'\n");
+    chmodSync(join(bin, "gh"), 0o755);
+    const originalPath = process.env["PATH"];
+    process.env["PATH"] = `${bin}:${originalPath ?? ""}`;
+    try {
+      const adapter = getTicketProvider("github-issues", "cli");
+      const failed = await adapter!
+        .create({ title: "x" })
+        .then(() => null)
+        .catch((error: unknown) => error);
+      expect(failed).toBeInstanceOf(Error);
+    } finally {
+      process.env["PATH"] = originalPath;
+      rmSync(bin, { recursive: true, force: true });
+    }
   });
 });

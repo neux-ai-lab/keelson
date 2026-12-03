@@ -23,7 +23,7 @@ const TIERS: { name: string; files: string[]; dirs: { root: string; match: RegEx
   {
     name: "skills",
     files: [],
-    dirs: [".claude/skills", ".codex/skills", ".opencode/skills", ".gemini/skills", ".agents/skills"]
+    dirs: [".claude/skills", ".agents/skills", ".opencode/skills", ".gemini/skills"]
       .map((root) => ({ root, match: /(^|\/)SKILL\.md$/ })),
   },
   {

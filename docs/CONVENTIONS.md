@@ -159,7 +159,7 @@ The config file is the baseline. What the team writes for its agents takes prior
 | 2 | `~/.keelson/config.json` (global) |
 | 3 | `.keelson/config.json` (project) |
 | 4 | `AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `.claude/CLAUDE.md`, `.cursor/rules/*` |
-| 5 | skills — `.claude/skills/*/SKILL.md`, `.codex/skills`, `.opencode/skills`, `.gemini/skills`, `.agents/skills` |
+| 5 | skills — `.claude/skills/*/SKILL.md`, `.agents/skills`, `.opencode/skills`, `.gemini/skills` |
 | 6 | commands — `.claude/commands/**/*.md`, `.codex/prompts`, `.opencode/command(s)` |
 | 7 | `KEELSON_*` environment variables |
 | 8 | flags, including `--config key=value` |

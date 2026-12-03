@@ -9,6 +9,7 @@ import { cmdStatus } from "./commands/status.ts";
 import { cmdTicket } from "./commands/ticket.ts";
 import { cmdBranch } from "./commands/branch.ts";
 import { cmdCommit } from "./commands/commit.ts";
+import { cmdInstall, cmdUninstall } from "./commands/install.ts";
 import { cmdPR } from "./commands/pr.ts";
 import { cmdStack } from "./commands/stack.ts";
 import { mapNaturalLanguage } from "@/core/workflow/nl.ts";
@@ -26,7 +27,9 @@ Config precedence (low → high): defaults < .keelson/config.json < AGENTS.md/CL
   (\`\`\`keelson JSON blocks) < env < flags. --config overrides any field, e.g. --config commit.allowBody=true
 
 Commands:
-  init                    Detect harnesses/providers/transports/git, write .keelson/config.json, generate integrations
+  install                 Install the Keelson skill for your agents in every repo (~/.claude/skills, ~/.agents/skills) --yes
+  uninstall               Remove the user-level Keelson skill
+  init                    Detect harnesses/providers/transports/git, write .keelson/config.json, generate integrations (--no-skills, --no-hook)
   doctor                  Verify harness/provider/transport/git/auth/capabilities/config/integration
   detect                  Show current environment (branch/ticket/PR/stack) [+ --json]
   configure               Get/set config  (--get, --provider, --transport, --host, --model, --base, --branch-format, --transport-priority, --harness, --install-harness)
@@ -106,6 +109,8 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     case "mr": return cmdPR(globals, args, true);
     case "stack": return cmdStack(globals, args);
     case "commit": return cmdCommit(globals, args);
+    case "install": return cmdInstall(globals, args);
+    case "uninstall": return cmdUninstall(globals);
     default: {
       // NL fallback: "keelson gh stack" etc.
       const mapped = mapNaturalLanguage([cmd, ...args].join(" "));

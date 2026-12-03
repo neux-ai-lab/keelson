@@ -7,10 +7,14 @@ import { sh, shellQuote } from "@/core/shell.ts";
 
 const MARKER = "# managed-by: keelson";
 
-/** How to call this CLI from a hook: the compiled binary, or `bun <script>` in dev. */
+/**
+ * How to call this CLI from a hook. A compiled binary is `process.execPath` itself,
+ * and its argv[1] is a virtual `/$bunfs/…` path. Run from source — directly, or via a
+ * `keelson` symlink to `src/cli/index.ts` — argv[1] is a real file to hand to bun.
+ */
 export function selfCommand(): string {
   const script = process.argv[1];
-  if (script && script.endsWith(".ts") && existsSync(script)) {
+  if (script && !script.startsWith("/$bunfs/") && existsSync(script)) {
     return `${shellQuote(process.execPath)} ${shellQuote(resolve(script))}`;
   }
   return shellQuote(process.execPath);

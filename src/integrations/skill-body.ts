@@ -14,6 +14,15 @@ description: Universal ticket-aware Git + PR/MR stack workflow. Invoke before an
 > Thin integration. The workflow lives in the **keelson core + CLI**.
 > Do NOT reimplement it here. Shell out to \`keelson\` (or \`bun src/cli/index.ts\`).
 
+## First use in a repo
+
+If the repo has no \`.keelson/config.json\`, run \`keelson init --yes --no-skills\` once before
+anything else. It detects the tracker and git host, writes the config and PR template, and
+installs the commit-msg hook. It asks nothing. Mention it to the user in one line.
+
+If \`keelson\` is not found, tell the user to install it:
+\`curl -fsSL https://raw.githubusercontent.com/neux-ai-lab/keelson/main/install.sh | sh\`
+
 ## Single source of truth
 
 - Project config: \`.keelson/config.json\` (harness-agnostic — same file for Codex/Claude/OpenCode/Cursor/Gemini).

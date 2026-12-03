@@ -1,3 +1,5 @@
+import { integrationStatus } from "@/integrations/generate.ts";
+import { userInstallStatus } from "@/integrations/user-install.ts";
 import type { GlobalFlags } from "@/cli/args.ts";
 import { out, outJson } from "@/cli/args.ts";
 import { loadCtx } from "@/cli/context.ts";
@@ -9,8 +11,6 @@ import { methodTable } from "@/core/discovery/transport.ts";
 import type { ValidationResult } from "@/core/config/schema.ts";
 import { validateConfig } from "@/core/config/schema.ts";
 import { loadProjectConfig } from "@/core/config/store.ts";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
 
 /** Top-level sections the file leaves to built-in defaults; all should be written down. */
 function missingKeys(raw: Record<string, unknown> | null): string[] {
@@ -93,17 +93,13 @@ export async function cmdDoctor(globals: GlobalFlags): Promise<void> {
   }
   for (const warning of ctx.configWarnings) L.push(`! ${warning}`);
   L.push("", "Harness integration");
-  const checks: [string, string][] = [
-    ["codex", ".codex/skills/keelson/SKILL.md"],
-    ["claude-code", ".claude/skills/keelson/SKILL.md"],
-    ["opencode", ".opencode/skills/keelson/SKILL.md"],
-    ["cursor", ".cursor/rules/keelson.mdc"],
-    ["gemini", ".gemini/skills/keelson/SKILL.md"],
-  ];
   let hasAnyIntegration = false;
-  for (const [name, rel] of checks) {
-    if (existsSync(join(ctx.cwd, rel))) { L.push(`✓ ${name} (${rel})`); hasAnyIntegration = true; }
+  for (const status of integrationStatus(ctx.cwd)) {
+    if (status.isInstalled) { L.push(`✓ ${status.harness} (${status.paths.join(", ")})`); hasAnyIntegration = true; }
   }
-  if (!hasAnyIntegration) L.push("○ none installed (run keelson init)");
+  for (const target of userInstallStatus()) {
+    if (target.isInstalled) { L.push(`✓ ${target.agents} — user-level (${target.display})`); hasAnyIntegration = true; }
+  }
+  if (!hasAnyIntegration) L.push("○ none installed (run keelson install, or keelson init in this repo)");
   out(globals, L.join("\n") + "\n");
 }

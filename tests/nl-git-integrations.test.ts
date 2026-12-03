@@ -112,7 +112,7 @@ describe("multi-harness integrations share one config (Scenario E)", () => {
     const dir = mkdtempSync(join(tmpdir(), "tf-int-"));
     try {
       const created = generateIntegrations(dir, ["codex", "claude-code", "opencode", "cursor", "gemini", "generic"]);
-      expect(created).toContain(".codex/skills/keelson/SKILL.md");
+      expect(created).toContain(".agents/skills/keelson/SKILL.md");
       expect(created).toContain(".claude/skills/keelson/SKILL.md");
       expect(created).toContain(".opencode/skills/keelson/SKILL.md");
       expect(created).toContain(".cursor/rules/keelson.mdc");

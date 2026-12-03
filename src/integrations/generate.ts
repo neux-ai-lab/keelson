@@ -10,7 +10,8 @@ export interface IntegrationTarget {
 }
 
 export const INTEGRATION_TARGETS: IntegrationTarget[] = [
-  { id: "codex", displayName: "Codex", paths: [".codex/skills/keelson/SKILL.md"] },
+  // Codex loads repo skills from `.agents/skills` (cwd up to the repo root), not `.codex/skills`.
+  { id: "codex", displayName: "Codex", paths: [".agents/skills/keelson/SKILL.md"] },
   { id: "claude-code", displayName: "Claude Code", paths: [".claude/skills/keelson/SKILL.md"] },
   { id: "opencode", displayName: "OpenCode", paths: [".opencode/skills/keelson/SKILL.md"] },
   { id: "cursor", displayName: "Cursor", paths: [".cursor/rules/keelson.mdc"] },

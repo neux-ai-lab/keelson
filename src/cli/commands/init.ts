@@ -134,7 +134,8 @@ export async function cmdInit(globals: GlobalFlags, rest: string[]): Promise<voi
   });
 
   const createdPath = saveProjectConfig(ctx.cwd, config);
-  const createdIntegrations = generateIntegrations(ctx.cwd, harnessIds);
+  // --no-skills: the skill is installed user-level (`keelson install`); only set up the repo.
+  const createdIntegrations = hasFlag(rest, "--no-skills") ? [] : generateIntegrations(ctx.cwd, harnessIds);
   const conventions = setUpConventions(ctx.cwd, { shouldInstallHook: !hasFlag(rest, "--no-hook") });
 
   if (shouldOutputJson) {

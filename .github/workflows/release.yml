@@ -1,0 +1,75 @@
+# Builds single-file binaries and publishes them, with SHA256SUMS, as a GitHub
+# Release. install.sh downloads from the latest release.
+# Trigger: push a tag, e.g. `git tag v0.1.0 && git push origin v0.1.0`.
+#
+# Each binary is built on a runner of its own OS and RUN before anything is
+# published: an unsigned macOS binary is killed on launch (SIGKILL), so a broken
+# build must fail the workflow instead of reaching users.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun test
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { target: linux-x64, runner: ubuntu-latest }
+          - { target: linux-arm64, runner: ubuntu-24.04-arm }
+          - { target: darwin-arm64, runner: macos-latest }
+          - { target: darwin-x64, runner: macos-latest, cross: true }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.12
+      - run: bun install --frozen-lockfile
+      - name: Build
+        run: bun build ./src/cli/index.ts --compile --minify --target=bun-${{ matrix.target }} --outfile dist/keelson-${{ matrix.target }}
+      - name: Sign (macOS, ad-hoc)
+        if: startsWith(matrix.target, 'darwin')
+        run: |
+          codesign --verify dist/keelson-${{ matrix.target }} 2>/dev/null \
+            || codesign --sign - --force dist/keelson-${{ matrix.target }}
+          codesign --verify --verbose dist/keelson-${{ matrix.target }}
+      - name: Smoke test
+        if: ${{ !matrix.cross }}
+        run: dist/keelson-${{ matrix.target }} --help | grep -q keelson
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keelson-${{ matrix.target }}
+          path: dist/keelson-${{ matrix.target }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums
+        run: cd dist && sha256sum keelson-* > SHA256SUMS && cat SHA256SUMS
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Keelson $GITHUB_REF_NAME" --generate-notes

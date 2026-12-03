@@ -16,7 +16,7 @@ export const HARNESS_SPECS: HarnessSpec[] = [
     signals: [
       { path: ".codex", weight: 0.55, label: ".codex/" },
       { path: "AGENTS.md", weight: 0.35, label: "AGENTS.md" },
-      { path: ".codex/skills", weight: 0.2, label: ".codex/skills/" },
+      { path: ".agents/skills", weight: 0.2, label: ".agents/skills/" },
     ],
   },
   {

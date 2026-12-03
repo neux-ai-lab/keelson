@@ -38,16 +38,17 @@ One CLI, one config, every agent. The agent-specific part is a thin generated sk
 
 ## Supported agents
 
-| Agent | Integration Keelson generates | Detected from |
+| Agent | Every repo (`keelson install`) | One repo (`keelson init`) |
 |---|---|---|
-| **Claude Code** | `.claude/skills/keelson/SKILL.md` | `.claude/`, `CLAUDE.md` |
-| **Codex** | `.codex/skills/keelson/SKILL.md` | `.codex/`, `AGENTS.md` |
-| **OpenCode** | `.opencode/skills/keelson/SKILL.md` | `.opencode/`, `opencode.json` |
-| **Cursor** | `.cursor/rules/keelson.mdc` | `.cursor/` |
-| **Gemini CLI** | `.gemini/skills/keelson/SKILL.md` | `.gemini/`, `GEMINI.md` |
-| **Any other agent** | `KEELSON.md` (point your agent's instructions at it) | — |
+| **Claude Code** | `~/.claude/skills/keelson/SKILL.md` | `.claude/skills/keelson/SKILL.md` |
+| **Codex** | `~/.agents/skills/keelson/SKILL.md` | `.agents/skills/keelson/SKILL.md` |
+| **OpenCode** | `~/.agents/skills/keelson/SKILL.md` | `.opencode/skills/keelson/SKILL.md` |
+| **Gemini CLI** | `~/.agents/skills/keelson/SKILL.md` | `.gemini/skills/keelson/SKILL.md` |
+| **Cursor** | — (no global rules file) | `.cursor/rules/keelson.mdc` |
+| **Any other agent** | — | `KEELSON.md` (point your agent's instructions at it) |
 
-Repos used by several agents get one integration per agent; they all share `.keelson/config.json`.
+Codex, OpenCode and Gemini CLI all read `~/.agents/skills`, so one file serves the three.
+Every agent shares the same per-repo `.keelson/config.json`.
 
 - **Ticket providers** — Linear, Jira, GitHub Issues, `generic` (local tracking), plus any system you register.
 - **Transports** — CLI (`linear`, `jira`/`acli`, `gh`) and API (tokens). MCP servers are detected, but the
@@ -56,24 +57,38 @@ Repos used by several agents get one integration per agent; they all share `.kee
 
 ## Quick start
 
-Requires [Bun](https://bun.sh) ≥ 1.3, `git`, and `gh` (GitHub) or `glab` (GitLab).
+One command — installs the binary and teaches your agents Keelson in **every** repo:
 
 ```bash
-git clone git@github.com:neux-ai-lab/keelson.git && cd keelson
-bun install
-bun run compile                      # → ./dist/keelson (single binary)
-cp dist/keelson /usr/local/bin/      # or anywhere on your PATH
+curl -fsSL https://raw.githubusercontent.com/neux-ai-lab/keelson/main/install.sh | sh
 ```
 
-Then, in the repository your agent works on:
+It downloads the binary for your machine (macOS / Linux, arm64 / x64) from GitHub Releases,
+verifies its checksum, puts it in `~/.local/bin` and runs `keelson install`, which writes the skill
+where Claude Code, Codex, OpenCode and Gemini CLI load user skills. You also need `git`, and
+`gh` (GitHub) or `glab` (GitLab).
+
+That's it. The first time you ask your agent for a commit or a PR in a repo, it runs
+`keelson init --yes --no-skills` there by itself: detects the tracker and git host, writes
+`.keelson/config.json` and the PR template, installs the commit-msg hook.
+
+| Option | |
+|---|---|
+| `KEELSON_VERSION=v0.1.0` | install a specific release |
+| `KEELSON_INSTALL_DIR=/usr/local/bin` | install the binary elsewhere |
+| `KEELSON_NO_SKILL=1` | binary only, no agent skill |
+
+**Per repo instead** (or for Cursor, or to commit the skill so teammates get it): run
+`keelson init --yes` in the repo — `--all-harnesses` for every agent, `--no-hook` to skip the hook.
+`keelson doctor` shows what was detected and installed; `keelson uninstall` removes the user-level skill.
+
+**From source** (needs [Bun](https://bun.sh) ≥ 1.3):
 
 ```bash
-keelson init --yes        # detect agents/provider/transport/host, write config + PR template,
-                          # generate the agent skill(s), install the commit-msg hook
-keelson doctor            # verify everything; shows what was detected and why
+git clone git@github.com:neux-ai-lab/keelson.git && cd keelson && bun install
+ln -s "$PWD/src/cli/index.ts" ~/.local/bin/keelson   # runs from source; `git pull` updates it
+keelson install --yes
 ```
-
-`init --all-harnesses` generates integrations for every supported agent; `--no-hook` skips the hook.
 
 ## Talk to your agent
 
@@ -304,7 +319,8 @@ Gemini → `gemini-flash-lite`, …). Change any value with `keelson configure -
 
 | Command | What it does |
 |---|---|
-| `init` | detect, write `.keelson/config.json` + PR template, generate skills, install the hook |
+| `install` / `uninstall` | add / remove the skill for every repo (`~/.claude/skills`, `~/.agents/skills`) |
+| `init` | set up a repo: `.keelson/config.json`, PR template, hook, per-repo skills (`--no-skills`) |
 | `doctor` / `detect` | verify the setup / show branch, ticket, PR and stack (`--json`) |
 | `status` | branch, ticket, PR, stack and dirty-tree summary |
 | `ticket find` / `ticket create` | search without duplicates / create (only with `--yes`) |
@@ -325,6 +341,9 @@ bun test           # unit + end-to-end tests against real temporary git repos
 bun run check      # tsc --noEmit && eslint .
 bun run compile    # ./dist/keelson
 ```
+
+Releases: push a tag (`git tag v0.1.0 && git push origin v0.1.0`). The release workflow tests,
+builds the four binaries on native runners, runs each one, and publishes them with `SHA256SUMS`.
 
 Code conventions (200-line files, no `any`, Zod at every boundary, kebab-case) are agent skills in
 `.claude/skills/` and enforced by `eslint.config.js`. Architecture: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) ·

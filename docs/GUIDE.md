@@ -19,7 +19,7 @@
 
 Signals: `.codex/`, `.claude/`, `.opencode/`, `.cursor/`, `.cursor/rules/`, `.gemini/`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `opencode.json[c]`, Cursor settings content. Confidence = sum of signal weights (capped .99) with evidence list.
 
-Integrations are thin: `.codex/skills/keelson/SKILL.md`, `.claude/…`, `.opencode/…`, `.cursor/rules/keelson.mdc`, `.gemini/…`, `KEELSON.md`. They all point at the CLI + NL table and restate workflow/safety rules. Generate with `init` or `configure --install-harness`.
+Integrations are thin: `.agents/skills/keelson/SKILL.md` (Codex), `.claude/…`, `.opencode/…`, `.cursor/rules/keelson.mdc`, `.gemini/…`, `KEELSON.md`. `keelson install` writes the same skill user-level to `~/.claude/skills/keelson/` (Claude Code) and `~/.agents/skills/keelson/` (Codex, OpenCode, Gemini CLI). They all point at the CLI + NL table and restate workflow/safety rules. Generate with `init` or `configure --install-harness`.
 
 # Providers
 
